@@ -5,8 +5,14 @@ on:
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
 jobs:
   create-release:
+    permissions:
+      contents: write
     name: create-release
     runs-on: ubuntu-24.04
     outputs:
@@ -30,6 +36,8 @@ jobs:
           draft: true
 
   build-release:
+    permissions:
+      contents: write
     name: build-release
     needs: ['create-release']
     runs-on: ubuntu-24.04
@@ -62,6 +70,8 @@ jobs:
         run: gh release upload "${{ needs.create-release.outputs.rg_version }}" "${{ env.ASSET }}" --clobber
 
   publish-release:
+    permissions:
+      contents: write
     name: publish-release
     needs: ['create-release', 'build-release']
     runs-on: ubuntu-24.04
